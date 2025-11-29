@@ -1,3 +1,4 @@
+import 'package:evaluacion_sensorial/exceptions/app_failure.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../data/supabase_client.dart';
@@ -20,12 +21,18 @@ class AuthViewModel extends ChangeNotifier {
         password: password,
       );
 
-      if (response.user != null) {
-        user = response.user;
-        notifyListeners();
+      if (response.user == null) {
+        throw AppFailure('Correo o contraseña incorrectos. Intenta nuevamente.');
       }
-    } catch (e) {
-      throw Exception('Error al iniciar sesión: $e');
+
+      user = response.user;
+      notifyListeners();
+    } on AuthException catch (_) {
+      throw AppFailure('Correo o contraseña incorrectos. Intenta nuevamente.');
+    } catch (_) {
+      throw AppFailure(
+        'Hubo un problema al conectarse. Verifica tu conexión a internet e inténtalo más tarde.',
+      );
     }
   }
 
