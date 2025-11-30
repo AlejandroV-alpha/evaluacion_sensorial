@@ -1,4 +1,5 @@
 import 'package:evaluacion_sensorial/viewmodels/plato_detail_viewmodel.dart';
+import 'package:evaluacion_sensorial/views/plato_create_view.dart';
 import 'package:evaluacion_sensorial/views/plato_detail_view.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -120,26 +121,84 @@ class _HomeViewState extends State<HomeView> {
 
   /// Acciones del AppBar
   List<Widget> _buildActions(BuildContext context, AuthViewModel authVM) {
-    return [
-      TextButton(
-        onPressed: () {
-          if (authVM.isAuthenticated) {
-            authVM.signOut();
-          } else {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const LoginView()),
-            );
-          }
-        },
-        child: Text(
-          authVM.isAuthenticated ? 'Cerrar Sesión' : 'Iniciar Sesión',
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
+    final isMobile = MediaQuery.of(context).size.width < 600;
+
+    if (isMobile) {
+      // 👉 En móvil: toggle estilo Bootstrap con menú desplegable
+      return [
+        PopupMenuButton<String>(
+          icon: const Icon(Icons.menu, color: Colors.white), // ícono tipo toggle
+          onSelected: (value) {
+            if (value == 'registrar') {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const PlatoCreateView()),
+              );
+            } else if (value == 'auth') {
+              if (authVM.isAuthenticated) {
+                authVM.signOut();
+              } else {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const LoginView()),
+                );
+              }
+            }
+          },
+          itemBuilder: (context) => [
+            if (authVM.isAuthenticated)
+              const PopupMenuItem(
+                value: 'registrar',
+                child: Text('Registrar Plato'),
+              ),
+            PopupMenuItem(
+              value: 'auth',
+              child: Text(authVM.isAuthenticated ? 'Cerrar Sesión' : 'Iniciar Sesión'),
+            ),
+          ],
+        ),
+      ];
+    } else {
+      // 👉 En web: botones normales en AppBar
+      final actions = <Widget>[];
+
+      if (authVM.isAuthenticated) {
+        actions.add(
+          TextButton(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const PlatoCreateView()),
+              );
+            },
+            child: const Text(
+              'Registrar Plato',
+              style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+            ),
+          ),
+        );
+      }
+
+      actions.add(
+        TextButton(
+          onPressed: () {
+            if (authVM.isAuthenticated) {
+              authVM.signOut();
+            } else {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const LoginView()),
+              );
+            }
+          },
+          child: Text(
+            authVM.isAuthenticated ? 'Cerrar Sesión' : 'Iniciar Sesión',
+            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
           ),
         ),
-      ),
-    ];
+      );
+
+      return actions;
+    }
   }
 }

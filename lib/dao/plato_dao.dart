@@ -46,7 +46,7 @@ class PlatoDAO {
     try {
       final json = await _client
           .from('platos')
-          .insert(plato.toJson())
+          .insert(plato.toJson()..remove('id'))
           .select()
           .single();
 

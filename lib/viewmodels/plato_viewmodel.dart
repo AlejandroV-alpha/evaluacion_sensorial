@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../dao/plato_dao.dart';
 import '../models/plato.dart';
 import '../exceptions/app_failure.dart';
+import '../data/supabase_client.dart';
 
 class PlatoViewModel extends ChangeNotifier {
   final PlatoDAO _dao = PlatoDAO();
@@ -12,24 +13,53 @@ class PlatoViewModel extends ChangeNotifier {
 
   /// Método para traer todos los platos
   Future<void> fetchPlatos() async {
-    isLoading = true;
-    error = null;
-    notifyListeners();
+    _setLoading(true);
 
     try {
       platos = await _dao.getAllPlatos();
     } on AppFailure catch (e) {
       error = e.message;
-    } catch (e) {
+    } catch (_) {
       error = 'Ocurrió un error inesperado. Intenta nuevamente.';
     } finally {
-      isLoading = false;
-      notifyListeners();
+      _setLoading(false);
     }
   }
 
-  /// Método para refrescar la lista (opcional)
+  /// Método para refrescar la lista
   Future<void> refreshPlatos() async {
     await fetchPlatos();
+  }
+
+  /// Método para crear un plato
+  Future<void> createPlato({required String nombre, required String descripcion, String? imagenUrl}) async {
+    _setLoading(true);
+    error = null;
+
+    try {
+      final nuevoPlato = Plato(
+        nombre: nombre,
+        descripcion: descripcion,
+        imagenUrl: imagenUrl,
+        createdBy: SupabaseClientManager.client.auth.currentUser?.id,
+        createdAt: DateTime.now(),
+      );
+
+      await _dao.createPlato(nuevoPlato);
+
+      // Refrescar lista
+      await fetchPlatos();
+    } on AppFailure catch (e) {
+      error = e.message;
+    } catch (_) {
+      error = 'No se pudo crear el plato.';
+    } finally {
+      _setLoading(false);
+    }
+  }
+
+  void _setLoading(bool value) {
+    isLoading = value;
+    notifyListeners();
   }
 }
