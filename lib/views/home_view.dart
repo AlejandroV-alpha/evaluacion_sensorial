@@ -1,3 +1,5 @@
+import 'package:evaluacion_sensorial/viewmodels/plato_detail_viewmodel.dart';
+import 'package:evaluacion_sensorial/views/plato_detail_view.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -20,7 +22,7 @@ class _HomeViewState extends State<HomeView> {
     // Cargar los platos al iniciar la pantalla
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final vm = context.read<PlatoViewModel>();
-      vm.subscribePlatos();
+      vm.fetchPlatos();
     });
   }
 
@@ -95,10 +97,15 @@ class _HomeViewState extends State<HomeView> {
                   alignment: Alignment.centerRight,
                   child: ElevatedButton(
                     onPressed: () {
-                      // Aquí puedes abrir la pantalla de detalles del plato
-                      // Navigator.push(context, MaterialPageRoute(
-                      //   builder: (_) => DetallePlatoView(plato: plato),
-                      // ));
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => ChangeNotifierProvider(
+                            create: (_) => PlatoDetailViewModel(),
+                            child: PlatoDetailView(platoId: plato.id!),
+                          ),
+                        ),
+                      );
                     },
                     child: const Text("Ver detalles"),
                   ),

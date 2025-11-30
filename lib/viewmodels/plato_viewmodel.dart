@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../dao/plato_dao.dart';
 import '../models/plato.dart';
+import '../exceptions/app_failure.dart';
 
 class PlatoViewModel extends ChangeNotifier {
   final PlatoDAO _dao = PlatoDAO();
@@ -9,19 +10,26 @@ class PlatoViewModel extends ChangeNotifier {
   bool isLoading = false;
   String? error;
 
-  /// Método para traer todos los platos, suscripción en tiempo real
-  void subscribePlatos() {
+  /// Método para traer todos los platos
+  Future<void> fetchPlatos() async {
     isLoading = true;
+    error = null;
     notifyListeners();
 
-    _dao.getAllPlatos().listen((data) {
-      platos = data;
+    try {
+      platos = await _dao.getAllPlatos();
+    } on AppFailure catch (e) {
+      error = e.message;
+    } catch (e) {
+      error = 'Ocurrió un error inesperado. Intenta nuevamente.';
+    } finally {
       isLoading = false;
       notifyListeners();
-    }, onError: (e) {
-      error = 'No se pudieron obtener los platos. Intenta nuevamente más tarde.';
-      isLoading = false;
-      notifyListeners();
-    });
+    }
+  }
+
+  /// Método para refrescar la lista (opcional)
+  Future<void> refreshPlatos() async {
+    await fetchPlatos();
   }
 }
