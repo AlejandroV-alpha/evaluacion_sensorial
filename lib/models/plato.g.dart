@@ -10,7 +10,7 @@ Plato _$PlatoFromJson(Map<String, dynamic> json) => Plato(
   id: (json['id'] as num?)?.toInt(),
   nombre: json['nombre'] as String,
   descripcion: json['descripcion'] as String,
-  imagenUrl: json['imagen_url'] as String,
+  imagenUrl: json['imagen_url'] as String?,
   createdAt: json['created_at'] == null
       ? null
       : DateTime.parse(json['created_at'] as String),

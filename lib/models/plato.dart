@@ -9,7 +9,7 @@ class Plato {
   final String descripcion;
 
   @JsonKey(name: 'imagen_url')
-  final String imagenUrl;
+  final String? imagenUrl;
 
   @JsonKey(name: 'created_at')
   final DateTime? createdAt;

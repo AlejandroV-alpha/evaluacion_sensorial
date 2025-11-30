@@ -1,4 +1,5 @@
 import 'package:evaluacion_sensorial/viewmodels/auth_viewmodel.dart';
+import 'package:evaluacion_sensorial/viewmodels/plato_viewmodel.dart';
 import 'package:evaluacion_sensorial/views/home_view.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -6,12 +7,16 @@ import 'package:provider/provider.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   runApp(
-    ChangeNotifierProvider(
-      create: (_) => AuthViewModel(),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => AuthViewModel()),
+        ChangeNotifierProvider(create: (_) => PlatoViewModel()),
+      ],
       child: MainApp(),
     ),
   );
 }
+
 
 class MainApp extends StatelessWidget {
   const MainApp({super.key});

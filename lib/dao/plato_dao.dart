@@ -12,7 +12,7 @@ class PlatoDAO {
       final data = await _client
           .from('platos')
           .select()
-          .order('name', ascending: true);
+          .order('nombre', ascending: true);
 
       return (data as List<dynamic>)
           .map((json) => Plato.fromJson(json as Map<String, dynamic>))
