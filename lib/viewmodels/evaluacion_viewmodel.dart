@@ -9,12 +9,25 @@ class EvaluacionViewModel extends ChangeNotifier {
   String? error;
   bool isLoading = false;
 
+  // Promedios
+  Map<String, double> promedio = {
+    'olor': 0,
+    'sabor': 0,
+    'textura': 0,
+    'apariencia': 0,
+    'general': 0,
+  };
+
+  bool isLoadingPromedio = false;
+  String? errorPromedio;
+
   /// Crear una evaluación
   Future<void> createEvaluacion(Evaluacion evaluacion) async {
     _setLoading(true);
 
     try {
       await _dao.createEvaluacion(evaluacion);
+      error = null;
     } on AppFailure catch (e) {
       error = e.message;
     } catch (_) {
@@ -22,6 +35,27 @@ class EvaluacionViewModel extends ChangeNotifier {
     } finally {
       _setLoading(false);
     }
+  }
+
+  /// Escuchar el promedio en tiempo real de un plato
+  void listenPromedio(int platoId) {
+    isLoadingPromedio = true;
+    errorPromedio = null;
+    notifyListeners();
+
+    _dao.streamPromedioByPlatoId(platoId).listen(
+      (data) {
+        promedio = data;
+        isLoadingPromedio = false;
+        errorPromedio = null;
+        notifyListeners();
+      },
+      onError: (_) {
+        errorPromedio = 'No se pudo obtener el promedio.';
+        isLoadingPromedio = false;
+        notifyListeners();
+      },
+    );
   }
 
   /// Helper para manejar estado de carga

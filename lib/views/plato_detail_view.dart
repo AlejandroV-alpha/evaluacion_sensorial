@@ -28,122 +28,199 @@ class _PlatoDetailViewState extends State<PlatoDetailView> {
 
   @override
   Widget build(BuildContext context) {
-    final vm = context.watch<PlatoDetailViewModel>();
+    final platoVM = context.watch<PlatoDetailViewModel>();
     final authVM = context.watch<AuthViewModel>();
 
-    if (vm.isLoading) {
+    if (platoVM.isLoading) {
       return const Scaffold(
         body: Center(child: CircularProgressIndicator()),
       );
     }
 
-    if (vm.error != null) {
+    if (platoVM.error != null) {
       return Scaffold(
         body: Center(
-          child: Text(vm.error!, style: const TextStyle(color: Colors.red)),
+          child: Text(
+            platoVM.error!,
+            style: const TextStyle(color: Colors.red),
+          ),
         ),
       );
     }
 
-    if (vm.plato == null) {
+    if (platoVM.plato == null) {
       return const Scaffold(
         body: Center(child: Text('Plato no encontrado')),
       );
     }
 
-    final plato = vm.plato!;
+    final plato = platoVM.plato!;
     return Scaffold(
       appBar: AppBar(
         title: Text(plato.nombre),
         backgroundColor: Colors.blue,
         elevation: 4,
-        actions: authVM.isAuthenticated ? _buildActions(context, vm) : [],
+        actions: authVM.isAuthenticated ? _buildActions(context, platoVM) : [],
       ),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: ListView(
           children: [
-            if (plato.imagenUrl != null && plato.imagenUrl!.isNotEmpty)
-              ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: Image.network(
-                  plato.imagenUrl!,
-                  height: 200,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                ),
-              ),
+            _buildImagen(plato.imagenUrl),
             const SizedBox(height: 16),
-            Text(
-              plato.nombre,
-              style: const TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
+            _buildTitulo(plato.nombre),
             const SizedBox(height: 8),
-            Text(plato.descripcion, style: const TextStyle(fontSize: 16)),
+            _buildDescripcion(plato.descripcion),
             const SizedBox(height: 16),
-            Row(
-              children: [
-                const Text(
-                  'Creado por: ',
-                  style: TextStyle(fontWeight: FontWeight.bold),
-                ),
-                Text(plato.createdBy ?? 'Desconocido'),
-              ],
-            ),
+            _buildInfoRow('Creado por:', plato.createdBy ?? 'Desconocido'),
             const SizedBox(height: 8),
-            Row(
-              children: [
-                const Text(
-                  'Fecha de creación: ',
-                  style: TextStyle(fontWeight: FontWeight.bold),
-                ),
-                Text(plato.createdAt != null
-                    ? plato.createdAt!.toLocal().toString()
-                    : 'Desconocida'),
-              ],
+            _buildInfoRow(
+              'Fecha de creación:',
+              plato.createdAt != null
+                  ? plato.createdAt!.toLocal().toString()
+                  : 'Desconocida',
             ),
             const SizedBox(height: 24),
-
-            // Mensaje para usuarios no autenticados debajo del detalle
-            // dentro del body de PlatoDetailView
-            if (!authVM.isAuthenticated)
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  ElevatedButton(
-                    onPressed: () {
-                      setState(() {
-                        _showEvaluarForm = !_showEvaluarForm;
-                      });
-                    },
-                    child: Text(_showEvaluarForm
-                        ? "Cancelar evaluación"
-                        : "Agregar una evaluación"),
-                  ),
-                  if (_showEvaluarForm)
-                    ChangeNotifierProvider(
-                      create: (_) => EvaluacionViewModel(),
-                      child: PlatoEvaluarForm(
-                        platoId: plato.id!,
-                        onSubmitted: () {
-                          setState(() => _showEvaluarForm = false);
-                        },
-                      ),
-                    ),
-                ],
-              ),
+            _buildEvaluacionesSection(plato.id!),
           ],
         ),
       ),
     );
   }
 
-  /// Construye las acciones del AppBar si está autenticado
-  List<Widget> _buildActions(
-      BuildContext context, PlatoDetailViewModel vm) {
+  /// Imagen del plato
+  Widget _buildImagen(String? url) {
+    if (url == null || url.isEmpty) return const SizedBox.shrink();
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: Image.network(
+        url,
+        height: 200,
+        width: double.infinity,
+        fit: BoxFit.cover,
+      ),
+    );
+  }
+
+  /// Título del plato
+  Widget _buildTitulo(String nombre) {
+    return Text(
+      nombre,
+      style: const TextStyle(
+        fontSize: 24,
+        fontWeight: FontWeight.bold,
+      ),
+    );
+  }
+
+  /// Descripción del plato
+  Widget _buildDescripcion(String descripcion) {
+    return Text(
+      descripcion,
+      style: const TextStyle(fontSize: 16),
+    );
+  }
+
+  /// Fila de información (ej. creado por, fecha)
+  Widget _buildInfoRow(String label, String value) {
+    return Row(
+      children: [
+        Text(
+          '$label ',
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
+        Text(value),
+      ],
+    );
+  }
+
+  /// Sección de evaluaciones y formulario
+  Widget _buildEvaluacionesSection(int platoId) {
+    return ChangeNotifierProvider(
+      create: (_) => EvaluacionViewModel()..listenPromedio(platoId),
+      child: Consumer<EvaluacionViewModel>(
+        builder: (context, evalVM, _) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (evalVM.isLoadingPromedio)
+                const CircularProgressIndicator()
+              else if (evalVM.errorPromedio != null)
+                Text(
+                  evalVM.errorPromedio!,
+                  style: const TextStyle(color: Colors.red),
+                )
+              else
+                _buildPromedios(evalVM),
+              const SizedBox(height: 16),
+              ElevatedButton(
+                onPressed: () {
+                  setState(() {
+                    _showEvaluarForm = !_showEvaluarForm;
+                  });
+                },
+                child: Text(
+                  _showEvaluarForm
+                      ? "Cancelar evaluación"
+                      : "Agregar una evaluación",
+                ),
+              ),
+              if (_showEvaluarForm)
+                PlatoEvaluarForm(
+                  platoId: platoId,
+                  onSubmitted: () {
+                    setState(() => _showEvaluarForm = false);
+                  },
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  /// Promedios de evaluaciones
+  Widget _buildPromedios(EvaluacionViewModel evalVM) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Promedio general: ${evalVM.promedio['general']!.toStringAsFixed(1)}',
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 16,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            _buildPromedioItem('Olor', evalVM.promedio['olor']!),
+            _buildPromedioItem('Sabor', evalVM.promedio['sabor']!),
+            _buildPromedioItem('Textura', evalVM.promedio['textura']!),
+            _buildPromedioItem('Apariencia', evalVM.promedio['apariencia']!),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPromedioItem(String label, double value) {
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+          ),
+          Text(value.toStringAsFixed(1)),
+        ],
+      ),
+    );
+  }
+
+  /// Acciones del AppBar (ej. eliminar plato)
+  List<Widget> _buildActions(BuildContext context, PlatoDetailViewModel vm) {
     return [
       IconButton(
         icon: const Icon(Icons.delete),
@@ -153,7 +230,8 @@ class _PlatoDetailViewState extends State<PlatoDetailView> {
             builder: (_) => AlertDialog(
               title: const Text('Confirmar eliminación'),
               content: const Text(
-                  '¿Estás seguro que quieres eliminar este plato?'),
+                '¿Estás seguro que quieres eliminar este plato?',
+              ),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context, false),

@@ -39,4 +39,50 @@ class EvaluacionDAO {
       throw AppFailure('No se pudo crear la evaluación. Verifica los datos.');
     }
   }
+
+  /// Stream del promedio de evaluaciones de un plato en tiempo real
+  Stream<Map<String, double>> streamPromedioByPlatoId(int platoId) {
+    return _client
+        .from('evaluaciones')
+        .stream(primaryKey: ['id'])
+        .eq('plato_id', platoId)
+        .order('created_at', ascending: false)
+        .map((rows) {
+          if (rows.isEmpty) {
+            return {
+              'olor': 0,
+              'sabor': 0,
+              'textura': 0,
+              'apariencia': 0,
+              'general': 0,
+            };
+          }
+
+          final evaluaciones = rows
+              .map((json) => Evaluacion.fromJson(json))
+              .toList();
+
+          final total = evaluaciones.length;
+          final promedioOlor =
+              evaluaciones.map((e) => e.olor).reduce((a, b) => a + b) / total;
+          final promedioSabor =
+              evaluaciones.map((e) => e.sabor).reduce((a, b) => a + b) / total;
+          final promedioTextura =
+              evaluaciones.map((e) => e.textura).reduce((a, b) => a + b) / total;
+          final promedioApariencia =
+              evaluaciones.map((e) => e.apariencia).reduce((a, b) => a + b) / total;
+
+          final promedioGeneral = 
+              (promedioOlor + promedioSabor + promedioTextura + promedioApariencia) / 4;
+
+          return {
+            'olor': promedioOlor,
+            'sabor': promedioSabor,
+            'textura': promedioTextura,
+            'apariencia': promedioApariencia,
+            'general': promedioGeneral,
+          };
+        });
+  }
+
 }
