@@ -10,10 +10,9 @@ class PlatoDetailViewModel extends ChangeNotifier {
   bool isLoading = false;
   String? error;
 
+  /// Obtener un plato por ID
   Future<void> fetchPlato(int id) async {
-    isLoading = true;
-    error = null;
-    notifyListeners();
+    _setLoading(true);
 
     try {
       plato = await _dao.getPlatoById(id);
@@ -25,8 +24,29 @@ class PlatoDetailViewModel extends ChangeNotifier {
     } catch (_) {
       error = 'Ocurrió un error inesperado.';
     } finally {
-      isLoading = false;
-      notifyListeners();
+      _setLoading(false);
     }
+  }
+
+  /// Eliminar un plato
+  Future<void> deletePlato(int id) async {
+    _setLoading(true);
+
+    try {
+      await _dao.deletePlato(id);
+      plato = null;
+    } on AppFailure catch (e) {
+      error = e.message;
+    } catch (_) {
+      error = 'No se pudo eliminar el plato.';
+    } finally {
+      _setLoading(false);
+    }
+  }
+
+  /// Helper para manejar estado de carga
+  void _setLoading(bool value) {
+    isLoading = value;
+    notifyListeners();
   }
 }

@@ -1,6 +1,8 @@
+import 'package:evaluacion_sensorial/viewmodels/plato_viewmodel.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../viewmodels/plato_detail_viewmodel.dart';
+import '../viewmodels/auth_viewmodel.dart';
 
 class PlatoDetailView extends StatefulWidget {
   final int platoId;
@@ -23,6 +25,7 @@ class _PlatoDetailViewState extends State<PlatoDetailView> {
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<PlatoDetailViewModel>();
+    final authVM = context.watch<AuthViewModel>();
 
     if (vm.isLoading) {
       return const Scaffold(
@@ -50,6 +53,7 @@ class _PlatoDetailViewState extends State<PlatoDetailView> {
         title: Text(plato.nombre),
         backgroundColor: Colors.blue,
         elevation: 4,
+        actions: authVM.isAuthenticated ? _buildActions(context, vm) : [],
       ),
       body: Padding(
         padding: const EdgeInsets.all(16),
@@ -66,32 +70,121 @@ class _PlatoDetailViewState extends State<PlatoDetailView> {
                 ),
               ),
             const SizedBox(height: 16),
-            Text(plato.nombre,
-                style: const TextStyle(
-                    fontSize: 24, fontWeight: FontWeight.bold)),
+            Text(
+              plato.nombre,
+              style: const TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
             const SizedBox(height: 8),
             Text(plato.descripcion, style: const TextStyle(fontSize: 16)),
             const SizedBox(height: 16),
             Row(
               children: [
-                const Text('Creado por: ',
-                    style: TextStyle(fontWeight: FontWeight.bold)),
+                const Text(
+                  'Creado por: ',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
                 Text(plato.createdBy ?? 'Desconocido'),
               ],
             ),
             const SizedBox(height: 8),
             Row(
               children: [
-                const Text('Fecha de creación: ',
-                    style: TextStyle(fontWeight: FontWeight.bold)),
+                const Text(
+                  'Fecha de creación: ',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
                 Text(plato.createdAt != null
                     ? plato.createdAt!.toLocal().toString()
                     : 'Desconocida'),
               ],
             ),
+            const SizedBox(height: 24),
+
+            // 👇 Mensaje para usuarios no autenticados debajo del detalle
+            if (!authVM.isAuthenticated)
+              Center(
+                child: Text(
+                  'Hola usuario no autenticado',
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.redAccent,
+                  ),
+                ),
+              ),
           ],
         ),
       ),
     );
+  }
+
+  /// Construye las acciones del AppBar si está autenticado
+  List<Widget> _buildActions(
+      BuildContext context, PlatoDetailViewModel vm) {
+    return [
+      IconButton(
+        icon: const Icon(Icons.edit),
+        onPressed: () {
+          // Aquí abrirías la pantalla de edición
+          // Navigator.push(context, MaterialPageRoute(
+          //   builder: (_) => EditPlatoView(plato: vm.plato!),
+          // ));
+        },
+      ),
+      IconButton(
+        icon: const Icon(Icons.delete),
+        onPressed: () async {
+          final confirm = await showDialog<bool>(
+            context: context,
+            builder: (_) => AlertDialog(
+              title: const Text('Confirmar eliminación'),
+              content: const Text(
+                  '¿Estás seguro que quieres eliminar este plato?'),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context, false),
+                  child: const Text('Cancelar'),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.pop(context, true),
+                  child: const Text('Eliminar'),
+                ),
+              ],
+            ),
+          );
+
+          if (confirm == true) {
+            await vm.deletePlato(widget.platoId);
+
+            if (!context.mounted) return;
+
+            final homeVM = context.read<PlatoViewModel>();
+            await homeVM.refreshPlatos();
+
+            if (!context.mounted) return;
+
+            if (vm.error == null) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Plato eliminado correctamente'),
+                  backgroundColor: Colors.green,
+                ),
+              );
+              Navigator.of(context).pop();
+            } else {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(vm.error!),
+                  backgroundColor: Colors.red,
+                ),
+              );
+            }
+          }
+        },
+      ),
+    ];
   }
 }
