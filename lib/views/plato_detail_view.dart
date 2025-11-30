@@ -1,5 +1,6 @@
+import 'package:evaluacion_sensorial/viewmodels/evaluacion_viewmodel.dart';
 import 'package:evaluacion_sensorial/viewmodels/plato_viewmodel.dart';
-import 'package:evaluacion_sensorial/views/plato_evaluar_view.dart';
+import 'package:evaluacion_sensorial/viewmodels/widgets/evaluacion_form.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../viewmodels/plato_detail_viewmodel.dart';
@@ -15,6 +16,8 @@ class PlatoDetailView extends StatefulWidget {
 }
 
 class _PlatoDetailViewState extends State<PlatoDetailView> {
+  bool _showEvaluarForm = false;
+
   @override
   void initState() {
     super.initState();
@@ -105,19 +108,33 @@ class _PlatoDetailViewState extends State<PlatoDetailView> {
             const SizedBox(height: 24),
 
             // Mensaje para usuarios no autenticados debajo del detalle
+            // dentro del body de PlatoDetailView
             if (!authVM.isAuthenticated)
-              ElevatedButton(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => PlatoEvaluarView(platoId: plato.id!),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ElevatedButton(
+                    onPressed: () {
+                      setState(() {
+                        _showEvaluarForm = !_showEvaluarForm;
+                      });
+                    },
+                    child: Text(_showEvaluarForm
+                        ? "Cancelar evaluación"
+                        : "Agregar una evaluación"),
+                  ),
+                  if (_showEvaluarForm)
+                    ChangeNotifierProvider(
+                      create: (_) => EvaluacionViewModel(),
+                      child: PlatoEvaluarForm(
+                        platoId: plato.id!,
+                        onSubmitted: () {
+                          setState(() => _showEvaluarForm = false);
+                        },
+                      ),
                     ),
-                  );
-                },
-                child: const Text("Agregar una evaluación"),
+                ],
               ),
-
           ],
         ),
       ),
