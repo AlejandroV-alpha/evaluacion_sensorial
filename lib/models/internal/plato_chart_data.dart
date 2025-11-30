@@ -1,7 +1,11 @@
 class PlatoChartData {
   final String nombre;
-  final double promedio;
+  final double valor;
   final int cantidad;
 
-  PlatoChartData({required this.nombre, required this.promedio, required this.cantidad});
+  PlatoChartData({
+    required this.nombre,
+    required this.valor,
+    required this.cantidad,
+  });
 }

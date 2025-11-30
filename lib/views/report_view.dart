@@ -5,17 +5,7 @@ import 'package:syncfusion_flutter_charts/charts.dart';
 import '../viewmodels/report_viewmodel.dart';
 import '../viewmodels/plato_viewmodel.dart';
 
-class PlatoChartData {
-  final String nombre;
-  final double valor;
-  final int cantidad;
-
-  PlatoChartData({
-    required this.nombre,
-    required this.valor,
-    required this.cantidad,
-  });
-}
+import '../models/internal/plato_chart_data.dart';
 
 class ReportView extends StatefulWidget {
   const ReportView({super.key});
