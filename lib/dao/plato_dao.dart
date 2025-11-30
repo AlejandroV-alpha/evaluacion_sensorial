@@ -7,19 +7,14 @@ class PlatoDAO {
   final SupabaseClient _client = SupabaseClientManager.client;
 
   /// Obtener todos los platos
-  Future<List<Plato>> getAllPlatos() async {
-    try {
-      final data = await _client
-          .from('platos')
-          .select()
-          .order('nombre', ascending: true);
-
-      return (data as List<dynamic>)
-          .map((json) => Plato.fromJson(json as Map<String, dynamic>))
-          .toList();
-    } catch (e) {
-      throw AppFailure('No se pudieron obtener los platos. Intenta nuevamente más tarde.');
-    }
+  Stream<List<Plato>> getAllPlatos() {
+    return _client
+        .from('platos')
+        .stream(primaryKey: ['id'])
+        .order('nombre', ascending: true)
+        .map((rows) => rows
+            .map((json) => Plato.fromJson(json))
+            .toList());
   }
 
   /// Obtener un plato por su ID

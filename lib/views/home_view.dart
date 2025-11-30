@@ -20,7 +20,7 @@ class _HomeViewState extends State<HomeView> {
     // Cargar los platos al iniciar la pantalla
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final vm = context.read<PlatoViewModel>();
-      vm.fetchPlatos();
+      vm.subscribePlatos();
     });
   }
 
