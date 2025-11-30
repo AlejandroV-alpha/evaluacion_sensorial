@@ -32,9 +32,7 @@ class _PlatoDetailViewState extends State<PlatoDetailView> {
     final authVM = context.watch<AuthViewModel>();
 
     if (platoVM.isLoading) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     if (platoVM.error != null) {
@@ -49,9 +47,7 @@ class _PlatoDetailViewState extends State<PlatoDetailView> {
     }
 
     if (platoVM.plato == null) {
-      return const Scaffold(
-        body: Center(child: Text('Plato no encontrado')),
-      );
+      return const Scaffold(body: Center(child: Text('Plato no encontrado')));
     }
 
     final plato = platoVM.plato!;
@@ -106,29 +102,20 @@ class _PlatoDetailViewState extends State<PlatoDetailView> {
   Widget _buildTitulo(String nombre) {
     return Text(
       nombre,
-      style: const TextStyle(
-        fontSize: 24,
-        fontWeight: FontWeight.bold,
-      ),
+      style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
     );
   }
 
   /// Descripción del plato
   Widget _buildDescripcion(String descripcion) {
-    return Text(
-      descripcion,
-      style: const TextStyle(fontSize: 16),
-    );
+    return Text(descripcion, style: const TextStyle(fontSize: 16));
   }
 
   /// Fila de información (ej. creado por, fecha)
   Widget _buildInfoRow(String label, String value) {
     return Row(
       children: [
-        Text(
-          '$label ',
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
+        Text('$label ', style: const TextStyle(fontWeight: FontWeight.bold)),
         Text(value),
       ],
     );
@@ -137,17 +124,22 @@ class _PlatoDetailViewState extends State<PlatoDetailView> {
   /// Sección de evaluaciones y formulario
   Widget _buildEvaluacionesSection(int platoId) {
     return ChangeNotifierProvider(
-      create: (_) => EvaluacionViewModel()..listenPromedio(platoId),
+      create: (_) {
+        final evalVM = EvaluacionViewModel()
+          ..listenPromedio(platoId)
+          ..listenCantidad(platoId); // agregamos cantidad en tiempo real
+        return evalVM;
+      },
       child: Consumer<EvaluacionViewModel>(
         builder: (context, evalVM, _) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (evalVM.isLoadingPromedio)
+              if (evalVM.isLoadingPromedio || evalVM.isLoadingCantidad)
                 const CircularProgressIndicator()
-              else if (evalVM.errorPromedio != null)
+              else if (evalVM.errorPromedio != null || evalVM.errorCantidad != null)
                 Text(
-                  evalVM.errorPromedio!,
+                  evalVM.errorPromedio ?? evalVM.errorCantidad!,
                   style: const TextStyle(color: Colors.red),
                 )
               else
@@ -179,17 +171,19 @@ class _PlatoDetailViewState extends State<PlatoDetailView> {
     );
   }
 
-  /// Promedios de evaluaciones
+  /// Promedios de evaluaciones y cantidad
   Widget _buildPromedios(EvaluacionViewModel evalVM) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
+          'Cantidad de evaluaciones: ${evalVM.cantidadEvaluaciones}',
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+        ),
+        const SizedBox(height: 8),
+        Text(
           'Promedio general: ${evalVM.promedio['general']!.toStringAsFixed(1)}',
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 16,
-          ),
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
         ),
         const SizedBox(height: 8),
         Row(
@@ -265,10 +259,7 @@ class _PlatoDetailViewState extends State<PlatoDetailView> {
               Navigator.of(context).pop();
             } else {
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(vm.error!),
-                  backgroundColor: Colors.red,
-                ),
+                SnackBar(content: Text(vm.error!), backgroundColor: Colors.red),
               );
             }
           }

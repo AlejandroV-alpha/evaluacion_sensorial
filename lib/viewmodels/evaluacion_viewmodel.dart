@@ -21,6 +21,11 @@ class EvaluacionViewModel extends ChangeNotifier {
   bool isLoadingPromedio = false;
   String? errorPromedio;
 
+  // Cantidad de evaluaciones en tiempo real
+  int cantidadEvaluaciones = 0;
+  bool isLoadingCantidad = false;
+  String? errorCantidad;
+
   /// Crear una evaluación
   Future<void> createEvaluacion(Evaluacion evaluacion) async {
     _setLoading(true);
@@ -53,6 +58,27 @@ class EvaluacionViewModel extends ChangeNotifier {
       onError: (_) {
         errorPromedio = 'No se pudo obtener el promedio.';
         isLoadingPromedio = false;
+        notifyListeners();
+      },
+    );
+  }
+
+  /// Escuchar la cantidad de evaluaciones en tiempo real de un plato
+  void listenCantidad(int platoId) {
+    isLoadingCantidad = true;
+    errorCantidad = null;
+    notifyListeners();
+
+    _dao.streamCantidadByPlatoId(platoId).listen(
+      (data) {
+        cantidadEvaluaciones = data;
+        isLoadingCantidad = false;
+        errorCantidad = null;
+        notifyListeners();
+      },
+      onError: (_) {
+        errorCantidad = 'No se pudo obtener la cantidad de evaluaciones.';
+        isLoadingCantidad = false;
         notifyListeners();
       },
     );

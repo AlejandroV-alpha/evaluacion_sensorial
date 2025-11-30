@@ -85,4 +85,14 @@ class EvaluacionDAO {
         });
   }
 
+  /// Stream de cantidad de evaluaciones de un plato en tiempo real
+  Stream<int> streamCantidadByPlatoId(int platoId) {
+    return _client
+        .from('evaluaciones')
+        .stream(primaryKey: ['id'])
+        .eq('plato_id', platoId)
+        .map((rows) => rows.length);
+  }
+
+
 }

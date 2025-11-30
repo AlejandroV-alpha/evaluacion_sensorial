@@ -1,3 +1,4 @@
+import 'package:evaluacion_sensorial/viewmodels/evaluacion_viewmodel.dart';
 import 'package:evaluacion_sensorial/viewmodels/plato_detail_viewmodel.dart';
 import 'package:evaluacion_sensorial/views/plato_create_view.dart';
 import 'package:evaluacion_sensorial/views/plato_detail_view.dart';
@@ -20,7 +21,6 @@ class _HomeViewState extends State<HomeView> {
   @override
   void initState() {
     super.initState();
-    // Cargar los platos al iniciar la pantalla
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final vm = context.read<PlatoViewModel>();
       vm.fetchPlatos();
@@ -43,11 +43,8 @@ class _HomeViewState extends State<HomeView> {
     );
   }
 
-  /// Construir la UI según el estado del viewmodel
   Widget _buildBody(PlatoViewModel vm) {
-    if (vm.isLoading) {
-      return const Center(child: CircularProgressIndicator());
-    }
+    if (vm.isLoading) return const Center(child: CircularProgressIndicator());
 
     if (vm.error != null) {
       return Center(
@@ -73,61 +70,78 @@ class _HomeViewState extends State<HomeView> {
       itemBuilder: (_, i) {
         final Plato plato = vm.platos[i];
 
-        return Card(
-          elevation: 4,
-          margin: const EdgeInsets.only(bottom: 14),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  plato.nombre,
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  plato.descripcion,
-                  style: const TextStyle(fontSize: 16),
-                ),
-                const SizedBox(height: 12),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => ChangeNotifierProvider(
-                            create: (_) => PlatoDetailViewModel(),
-                            child: PlatoDetailView(platoId: plato.id!),
-                          ),
+        return ChangeNotifierProvider(
+          create: (_) {
+            final evalVM = EvaluacionViewModel();
+            evalVM.listenCantidad(plato.id!);
+            return evalVM;
+          },
+          child: Consumer<EvaluacionViewModel>(
+            builder: (context, evalVM, _) {
+              return Card(
+                elevation: 4,
+                margin: const EdgeInsets.only(bottom: 14),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        plato.nombre,
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
                         ),
-                      );
-                    },
-                    child: const Text("Ver detalles"),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        plato.descripcion,
+                        style: const TextStyle(fontSize: 16),
+                      ),
+                      const SizedBox(height: 6),
+                      evalVM.isLoadingCantidad
+                          ? const SizedBox(height: 16, child: LinearProgressIndicator())
+                          : Text(
+                              'Evaluaciones: ${evalVM.cantidadEvaluaciones}',
+                              style: const TextStyle(
+                                  fontSize: 14, fontWeight: FontWeight.bold),
+                            ),
+                      const SizedBox(height: 12),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: ElevatedButton(
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => ChangeNotifierProvider(
+                                  create: (_) => PlatoDetailViewModel(),
+                                  child: PlatoDetailView(platoId: plato.id!),
+                                ),
+                              ),
+                            );
+                          },
+                          child: const Text("Ver detalles"),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
-            ),
+              );
+            },
           ),
         );
       },
     );
   }
 
-  /// Acciones del AppBar
   List<Widget> _buildActions(BuildContext context, AuthViewModel authVM) {
     final isMobile = MediaQuery.of(context).size.width < 600;
 
     if (isMobile) {
-      // 👉 En móvil: toggle estilo Bootstrap con menú desplegable
       return [
         PopupMenuButton<String>(
-          icon: const Icon(Icons.menu, color: Colors.white), // ícono tipo toggle
+          icon: const Icon(Icons.menu, color: Colors.white),
           onSelected: (value) {
             if (value == 'registrar') {
               Navigator.push(
@@ -159,7 +173,6 @@ class _HomeViewState extends State<HomeView> {
         ),
       ];
     } else {
-      // 👉 En web: botones normales en AppBar
       final actions = <Widget>[];
 
       if (authVM.isAuthenticated) {
