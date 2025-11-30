@@ -148,6 +148,9 @@ class _HomeViewState extends State<HomeView> {
                 context,
                 MaterialPageRoute(builder: (_) => const PlatoCreateView()),
               );
+            } else if (value == 'reportes') {
+              // Aquí iría la pantalla de reportes
+              // Navigator.push(context, MaterialPageRoute(builder: (_) => const ReportesView()));
             } else if (value == 'auth') {
               if (authVM.isAuthenticated) {
                 authVM.signOut();
@@ -164,6 +167,11 @@ class _HomeViewState extends State<HomeView> {
               const PopupMenuItem(
                 value: 'registrar',
                 child: Text('Registrar Plato'),
+              ),
+            if (authVM.isAuthenticated)
+              const PopupMenuItem(
+                value: 'reportes',
+                child: Text('Reportes'),
               ),
             PopupMenuItem(
               value: 'auth',
@@ -186,6 +194,19 @@ class _HomeViewState extends State<HomeView> {
             },
             child: const Text(
               'Registrar Plato',
+              style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+            ),
+          ),
+        );
+
+        actions.add(
+          TextButton(
+            onPressed: () {
+              // Aquí iría la pantalla de reportes
+              // Navigator.push(context, MaterialPageRoute(builder: (_) => const ReportesView()));
+            },
+            child: const Text(
+              'Reportes',
               style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
             ),
           ),
@@ -214,4 +235,5 @@ class _HomeViewState extends State<HomeView> {
       return actions;
     }
   }
+
 }
