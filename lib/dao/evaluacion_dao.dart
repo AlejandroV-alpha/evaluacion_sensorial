@@ -68,12 +68,18 @@ class EvaluacionDAO {
           final promedioSabor =
               evaluaciones.map((e) => e.sabor).reduce((a, b) => a + b) / total;
           final promedioTextura =
-              evaluaciones.map((e) => e.textura).reduce((a, b) => a + b) / total;
+              evaluaciones.map((e) => e.textura).reduce((a, b) => a + b) /
+              total;
           final promedioApariencia =
-              evaluaciones.map((e) => e.apariencia).reduce((a, b) => a + b) / total;
+              evaluaciones.map((e) => e.apariencia).reduce((a, b) => a + b) /
+              total;
 
-          final promedioGeneral = 
-              (promedioOlor + promedioSabor + promedioTextura + promedioApariencia) / 4;
+          final promedioGeneral =
+              (promedioOlor +
+                  promedioSabor +
+                  promedioTextura +
+                  promedioApariencia) /
+              4;
 
           return {
             'olor': promedioOlor,
@@ -95,43 +101,57 @@ class EvaluacionDAO {
   }
 
   /// Stream de ranking de platos en tiempo real
+  /// Devuelve promedio general, cantidad y promedios individuales
   Stream<List<Map<String, dynamic>>> streamRankingPlatos() {
-    return _client
-        .from('evaluaciones')
-        .stream(primaryKey: ['id'])
-        .map((rows) {
-          // Si no hay evaluaciones, retorna lista vacía
-          if (rows.isEmpty) return <Map<String, dynamic>>[];
+    return _client.from('evaluaciones').stream(primaryKey: ['id']).map((rows) {
+      if (rows.isEmpty) return <Map<String, dynamic>>[];
 
-          // Convertir a objetos Evaluacion
-          final evaluaciones = rows.map((json) => Evaluacion.fromJson(json)).toList();
+      final evaluaciones = rows
+          .map((json) => Evaluacion.fromJson(json))
+          .toList();
 
-          // Agrupar por plato_id
-          final Map<int, List<Evaluacion>> grouped = {};
-          for (var e in evaluaciones) {
-            grouped.putIfAbsent(e.platoId, () => []).add(e);
-          }
+      final Map<int, List<Evaluacion>> grouped = {};
+      for (var e in evaluaciones) {
+        grouped.putIfAbsent(e.platoId, () => []).add(e);
+      }
 
-          // Calcular promedio y cantidad por plato
-          final List<Map<String, dynamic>> ranking = [];
-          grouped.forEach((platoId, evals) {
-            final total = evals.length;
-            final promedioGeneral = evals
-                    .map((e) => (e.olor + e.sabor + e.textura + e.apariencia) / 4)
-                    .reduce((a, b) => a + b) / total;
-            ranking.add({
-              'plato_id': platoId,
-              'promedio': promedioGeneral,
-              'cantidad': total,
-            });
-          });
+      final List<Map<String, dynamic>> ranking = [];
+      grouped.forEach((platoId, evals) {
+        final total = evals.length;
 
-          // Ordenar por promedio descendente
-          ranking.sort((a, b) => (b['promedio'] as double).compareTo(a['promedio'] as double));
+        final promedioOlor =
+            evals.map((e) => e.olor).reduce((a, b) => a + b) / total;
+        final promedioSabor =
+            evals.map((e) => e.sabor).reduce((a, b) => a + b) / total;
+        final promedioTextura =
+            evals.map((e) => e.textura).reduce((a, b) => a + b) / total;
+        final promedioApariencia =
+            evals.map((e) => e.apariencia).reduce((a, b) => a + b) / total;
 
-          return ranking;
+        final promedioGeneral =
+            (promedioOlor +
+                promedioSabor +
+                promedioTextura +
+                promedioApariencia) /
+            4;
+
+        ranking.add({
+          'plato_id': platoId,
+          'promedio': promedioGeneral,
+          'cantidad': total,
+          'olor': promedioOlor,
+          'sabor': promedioSabor,
+          'textura': promedioTextura,
+          'apariencia': promedioApariencia,
         });
+      });
+
+      // Ordenar por promedio general descendente
+      ranking.sort(
+        (a, b) => (b['promedio'] as double).compareTo(a['promedio'] as double),
+      );
+
+      return ranking;
+    });
   }
-
-
 }
