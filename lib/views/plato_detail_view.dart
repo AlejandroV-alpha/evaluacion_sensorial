@@ -126,15 +126,6 @@ class _PlatoDetailViewState extends State<PlatoDetailView> {
       BuildContext context, PlatoDetailViewModel vm) {
     return [
       IconButton(
-        icon: const Icon(Icons.edit),
-        onPressed: () {
-          // Aquí abrirías la pantalla de edición
-          // Navigator.push(context, MaterialPageRoute(
-          //   builder: (_) => EditPlatoView(plato: vm.plato!),
-          // ));
-        },
-      ),
-      IconButton(
         icon: const Icon(Icons.delete),
         onPressed: () async {
           final confirm = await showDialog<bool>(
