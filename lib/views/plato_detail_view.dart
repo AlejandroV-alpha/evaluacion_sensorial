@@ -1,4 +1,5 @@
 import 'package:evaluacion_sensorial/viewmodels/plato_viewmodel.dart';
+import 'package:evaluacion_sensorial/views/plato_evaluar_view.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../viewmodels/plato_detail_viewmodel.dart';
@@ -103,18 +104,20 @@ class _PlatoDetailViewState extends State<PlatoDetailView> {
             ),
             const SizedBox(height: 24),
 
-            // 👇 Mensaje para usuarios no autenticados debajo del detalle
+            // Mensaje para usuarios no autenticados debajo del detalle
             if (!authVM.isAuthenticated)
-              Center(
-                child: Text(
-                  'Hola usuario no autenticado',
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.redAccent,
-                  ),
-                ),
+              ElevatedButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => PlatoEvaluarView(platoId: plato.id!),
+                    ),
+                  );
+                },
+                child: const Text("Agregar una evaluación"),
               ),
+
           ],
         ),
       ),

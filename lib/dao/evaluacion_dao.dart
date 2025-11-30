@@ -10,11 +10,9 @@ class EvaluacionDAO {
   Stream<List<Evaluacion>> streamAllEvaluaciones() {
     return _client
         .from('evaluaciones')
-        .stream(primaryKey: ['id']) // 👈 importante: clave primaria
+        .stream(primaryKey: ['id'])
         .order('created_at', ascending: false)
-        .map((rows) => rows
-            .map((json) => Evaluacion.fromJson(json))
-            .toList());
+        .map((rows) => rows.map((json) => Evaluacion.fromJson(json)).toList());
   }
 
   /// Stream de evaluaciones de un plato específico
@@ -24,12 +22,10 @@ class EvaluacionDAO {
         .stream(primaryKey: ['id'])
         .eq('plato_id', platoId)
         .order('created_at', ascending: false)
-        .map((rows) => rows
-            .map((json) => Evaluacion.fromJson(json))
-            .toList());
+        .map((rows) => rows.map((json) => Evaluacion.fromJson(json)).toList());
   }
 
-  /// Crear evaluación (sigue siendo Future, pero se reflejará en el stream)
+  /// Crear evaluación
   Future<Evaluacion> createEvaluacion(Evaluacion evaluacion) async {
     try {
       final json = await _client
