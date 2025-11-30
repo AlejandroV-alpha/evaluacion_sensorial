@@ -2,6 +2,7 @@ import 'package:evaluacion_sensorial/viewmodels/evaluacion_viewmodel.dart';
 import 'package:evaluacion_sensorial/viewmodels/plato_detail_viewmodel.dart';
 import 'package:evaluacion_sensorial/views/plato_create_view.dart';
 import 'package:evaluacion_sensorial/views/plato_detail_view.dart';
+import 'package:evaluacion_sensorial/views/report_view.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -150,7 +151,7 @@ class _HomeViewState extends State<HomeView> {
               );
             } else if (value == 'reportes') {
               // Aquí iría la pantalla de reportes
-              // Navigator.push(context, MaterialPageRoute(builder: (_) => const ReportesView()));
+              Navigator.push(context, MaterialPageRoute(builder: (_) => const ReportView()));
             } else if (value == 'auth') {
               if (authVM.isAuthenticated) {
                 authVM.signOut();
@@ -203,7 +204,7 @@ class _HomeViewState extends State<HomeView> {
           TextButton(
             onPressed: () {
               // Aquí iría la pantalla de reportes
-              // Navigator.push(context, MaterialPageRoute(builder: (_) => const ReportesView()));
+              Navigator.push(context, MaterialPageRoute(builder: (_) => const ReportView()));
             },
             child: const Text(
               'Reportes',

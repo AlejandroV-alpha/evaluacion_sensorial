@@ -94,5 +94,44 @@ class EvaluacionDAO {
         .map((rows) => rows.length);
   }
 
+  /// Stream de ranking de platos en tiempo real
+  Stream<List<Map<String, dynamic>>> streamRankingPlatos() {
+    return _client
+        .from('evaluaciones')
+        .stream(primaryKey: ['id'])
+        .map((rows) {
+          // Si no hay evaluaciones, retorna lista vacía
+          if (rows.isEmpty) return <Map<String, dynamic>>[];
+
+          // Convertir a objetos Evaluacion
+          final evaluaciones = rows.map((json) => Evaluacion.fromJson(json)).toList();
+
+          // Agrupar por plato_id
+          final Map<int, List<Evaluacion>> grouped = {};
+          for (var e in evaluaciones) {
+            grouped.putIfAbsent(e.platoId, () => []).add(e);
+          }
+
+          // Calcular promedio y cantidad por plato
+          final List<Map<String, dynamic>> ranking = [];
+          grouped.forEach((platoId, evals) {
+            final total = evals.length;
+            final promedioGeneral = evals
+                    .map((e) => (e.olor + e.sabor + e.textura + e.apariencia) / 4)
+                    .reduce((a, b) => a + b) / total;
+            ranking.add({
+              'plato_id': platoId,
+              'promedio': promedioGeneral,
+              'cantidad': total,
+            });
+          });
+
+          // Ordenar por promedio descendente
+          ranking.sort((a, b) => (b['promedio'] as double).compareTo(a['promedio'] as double));
+
+          return ranking;
+        });
+  }
+
 
 }
