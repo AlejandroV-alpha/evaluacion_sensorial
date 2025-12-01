@@ -1,0 +1,8 @@
+{
+  "builds": [
+    { "src": "vercel_build.sh", "use": "@vercel/static-build" }
+  ],
+  "routes": [
+    { "src": "/(.*)", "dest": "/$1" }
+  ]
+}
