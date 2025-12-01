@@ -107,10 +107,3 @@ Disponible para cualquier usuario, incluso sin autenticación.
 - **Supabase Storage** para almacenar imágenes de los platos.  
 
 ---
-
-## 📄 Licencia
-Este proyecto es de uso académico y puede adaptarse libremente para fines educativos.
-
----
-
-Si quieres, puedo agregar ejemplos de endpoints, arquitectura del proyecto en Flutter, capturas, o una guía de instalación.
