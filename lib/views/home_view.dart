@@ -1,14 +1,11 @@
-import 'package:evaluacion_sensorial/viewmodels/evaluacion_viewmodel.dart';
-import 'package:evaluacion_sensorial/viewmodels/plato_detail_viewmodel.dart';
+import 'package:evaluacion_sensorial/viewmodels/widgets/plato_card.dart';
 import 'package:evaluacion_sensorial/views/plato_create_view.dart';
-import 'package:evaluacion_sensorial/views/plato_detail_view.dart';
 import 'package:evaluacion_sensorial/views/report_view.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../viewmodels/auth_viewmodel.dart';
 import '../viewmodels/plato_viewmodel.dart';
-import '../models/plato.dart';
 import 'login_view.dart';
 
 class HomeView extends StatefulWidget {
@@ -19,12 +16,14 @@ class HomeView extends StatefulWidget {
 }
 
 class _HomeViewState extends State<HomeView> {
+  final TextEditingController searchController = TextEditingController();
+  bool searching = false;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final vm = context.read<PlatoViewModel>();
-      vm.fetchPlatos();
+      context.read<PlatoViewModel>().fetchPlatos();
     });
   }
 
@@ -35,18 +34,82 @@ class _HomeViewState extends State<HomeView> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Sistema Gastronómico'),
-        backgroundColor: Colors.blue,
-        elevation: 4,
+        title: const Text('PlatiFy', style: TextStyle(color: Colors.white)),
+        backgroundColor: Colors.deepOrange,
+        elevation: 2,
         actions: _buildActions(context, authVM),
       ),
-      body: _buildBody(platoVM),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 900),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: searchController,
+                      decoration: InputDecoration(
+                        hintText: 'Buscar platos por nombre...',
+                        filled: true,
+                        fillColor: Colors.white,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 14,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: Colors.grey),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(
+                            color: Colors.deepOrange,
+                            width: 2,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  SizedBox(
+                    height: 48,
+                    child: ElevatedButton.icon(
+                      onPressed: searching ? null : _triggerSearch,
+                      icon: const Icon(Icons.search),
+                      label: const Text('Buscar'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.deepOrange,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Expanded(child: _buildBody(platoVM)),
+        ],
+      ),
     );
+  }
+
+  void _triggerSearch() async {
+    final vm = context.read<PlatoViewModel>();
+    final query = searchController.text.trim();
+
+    setState(() => searching = true);
+    await vm.searchPlatos(query);
+    if (mounted) setState(() => searching = false);
   }
 
   Widget _buildBody(PlatoViewModel vm) {
     if (vm.isLoading) return const Center(child: CircularProgressIndicator());
-
     if (vm.error != null) {
       return Center(
         child: Text(
@@ -55,8 +118,7 @@ class _HomeViewState extends State<HomeView> {
         ),
       );
     }
-
-    if (vm.platos.isEmpty) {
+    if (vm.platosFiltrados.isEmpty) {
       return const Center(
         child: Text(
           'No hay platos disponibles',
@@ -65,80 +127,20 @@ class _HomeViewState extends State<HomeView> {
       );
     }
 
-    return ListView.builder(
-      padding: const EdgeInsets.all(12),
-      itemCount: vm.platos.length,
-      itemBuilder: (_, i) {
-        final Plato plato = vm.platos[i];
-
-        return ChangeNotifierProvider(
-          create: (_) {
-            final evalVM = EvaluacionViewModel();
-            evalVM.listenCantidad(plato.id!);
-            return evalVM;
-          },
-          child: Consumer<EvaluacionViewModel>(
-            builder: (context, evalVM, _) {
-              return Card(
-                elevation: 4,
-                margin: const EdgeInsets.only(bottom: 14),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        plato.nombre,
-                        style: const TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        plato.descripcion,
-                        style: const TextStyle(fontSize: 16),
-                      ),
-                      const SizedBox(height: 6),
-                      evalVM.isLoadingCantidad
-                          ? const SizedBox(height: 16, child: LinearProgressIndicator())
-                          : Text(
-                              'Evaluaciones: ${evalVM.cantidadEvaluaciones}',
-                              style: const TextStyle(
-                                  fontSize: 14, fontWeight: FontWeight.bold),
-                            ),
-                      const SizedBox(height: 12),
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: ElevatedButton(
-                          onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => ChangeNotifierProvider(
-                                  create: (_) => PlatoDetailViewModel(),
-                                  child: PlatoDetailView(platoId: plato.id!),
-                                ),
-                              ),
-                            );
-                          },
-                          child: const Text("Ver detalles"),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
-          ),
-        );
-      },
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 900),
+        child: ListView.builder(
+          padding: const EdgeInsets.all(16),
+          itemCount: vm.platosFiltrados.length,
+          itemBuilder: (_, i) => PlatoCard(plato: vm.platosFiltrados[i]),
+        ),
+      ),
     );
   }
 
   List<Widget> _buildActions(BuildContext context, AuthViewModel authVM) {
     final isMobile = MediaQuery.of(context).size.width < 600;
-
     if (isMobile) {
       return [
         PopupMenuButton<String>(
@@ -150,17 +152,17 @@ class _HomeViewState extends State<HomeView> {
                 MaterialPageRoute(builder: (_) => const PlatoCreateView()),
               );
             } else if (value == 'reportes') {
-              // Aquí iría la pantalla de reportes
-              Navigator.push(context, MaterialPageRoute(builder: (_) => const ReportView()));
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const ReportView()),
+              );
             } else if (value == 'auth') {
-              if (authVM.isAuthenticated) {
-                authVM.signOut();
-              } else {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const LoginView()),
-                );
-              }
+              authVM.isAuthenticated
+                  ? authVM.signOut()
+                  : Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const LoginView()),
+                    );
             }
           },
           itemBuilder: (context) => [
@@ -170,71 +172,62 @@ class _HomeViewState extends State<HomeView> {
                 child: Text('Registrar Plato'),
               ),
             if (authVM.isAuthenticated)
-              const PopupMenuItem(
-                value: 'reportes',
-                child: Text('Reportes'),
-              ),
+              const PopupMenuItem(value: 'reportes', child: Text('Reportes')),
             PopupMenuItem(
               value: 'auth',
-              child: Text(authVM.isAuthenticated ? 'Cerrar Sesión' : 'Iniciar Sesión'),
+              child: Text(
+                authVM.isAuthenticated ? 'Cerrar Sesión' : 'Iniciar Sesión',
+              ),
             ),
           ],
         ),
       ];
     } else {
-      final actions = <Widget>[];
-
-      if (authVM.isAuthenticated) {
-        actions.add(
+      return [
+        if (authVM.isAuthenticated)
           TextButton(
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const PlatoCreateView()),
-              );
-            },
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const PlatoCreateView()),
+            ),
             child: const Text(
               'Registrar Plato',
-              style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
-        );
-
-        actions.add(
+        if (authVM.isAuthenticated)
           TextButton(
-            onPressed: () {
-              // Aquí iría la pantalla de reportes
-              Navigator.push(context, MaterialPageRoute(builder: (_) => const ReportView()));
-            },
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const ReportView()),
+            ),
             child: const Text(
               'Reportes',
-              style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
-        );
-      }
-
-      actions.add(
         TextButton(
-          onPressed: () {
-            if (authVM.isAuthenticated) {
-              authVM.signOut();
-            } else {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const LoginView()),
-              );
-            }
-          },
+          onPressed: () => authVM.isAuthenticated
+              ? authVM.signOut()
+              : Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const LoginView()),
+                ),
           child: Text(
             authVM.isAuthenticated ? 'Cerrar Sesión' : 'Iniciar Sesión',
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ),
-      );
-
-      return actions;
+      ];
     }
   }
-
 }

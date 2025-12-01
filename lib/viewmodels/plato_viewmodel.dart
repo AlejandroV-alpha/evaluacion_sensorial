@@ -7,16 +7,17 @@ import '../data/supabase_client.dart';
 class PlatoViewModel extends ChangeNotifier {
   final PlatoDAO _dao = PlatoDAO();
 
-  List<Plato> platos = [];
+  List<Plato> platos = [];            // lista completa
+  List<Plato> platosFiltrados = [];   // lista filtrada para UI
   bool isLoading = false;
   String? error;
 
   /// Método para traer todos los platos
   Future<void> fetchPlatos() async {
     _setLoading(true);
-
     try {
       platos = await _dao.getAllPlatos();
+      platosFiltrados = platos;
     } on AppFailure catch (e) {
       error = e.message;
     } catch (_) {
@@ -32,7 +33,11 @@ class PlatoViewModel extends ChangeNotifier {
   }
 
   /// Método para crear un plato
-  Future<void> createPlato({required String nombre, required String descripcion, String? imagenUrl}) async {
+  Future<void> createPlato({
+    required String nombre,
+    required String descripcion,
+    String? imagenUrl,
+  }) async {
     _setLoading(true);
     error = null;
 
@@ -61,5 +66,26 @@ class PlatoViewModel extends ChangeNotifier {
   void _setLoading(bool value) {
     isLoading = value;
     notifyListeners();
+  }
+
+  /// Método de búsqueda
+  Future<void> searchPlatos(String query) async {
+    if (query.isEmpty) {
+      // si está vacío, mostrar todos
+      platosFiltrados = platos;
+      notifyListeners();
+      return;
+    }
+
+    _setLoading(true);
+    error = null;
+
+    try {
+      platosFiltrados = await _dao.searchPlatosByNombre(query);
+    } catch (e) {
+      error = e.toString();
+    } finally {
+      _setLoading(false);
+    }
   }
 }

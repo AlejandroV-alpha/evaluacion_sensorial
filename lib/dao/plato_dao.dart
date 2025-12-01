@@ -87,4 +87,21 @@ class PlatoDAO {
       throw AppFailure('No se pudo eliminar el plato con ID $id. Intenta nuevamente.');
     }
   }
+
+  /// Buscar platos por nombre (insensible a mayúsculas)
+  Future<List<Plato>> searchPlatosByNombre(String query) async {
+    try {
+      final data = await _client
+          .from('platos')
+          .select()
+          .ilike('nombre', '%$query%') // búsqueda parcial
+          .order('nombre', ascending: true);
+
+      return (data as List<dynamic>)
+          .map((json) => Plato.fromJson(json as Map<String, dynamic>))
+          .toList();
+    } catch (e) {
+      throw AppFailure('No se pudo buscar platos. Intenta nuevamente más tarde.');
+    }
+  }
 }
