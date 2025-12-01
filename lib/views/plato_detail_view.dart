@@ -303,10 +303,52 @@ class _PlatoDetailViewState extends State<PlatoDetailView> {
           final confirm = await showDialog<bool>(
             context: context,
             builder: (_) => AlertDialog(
-              title: const Text('Confirmar eliminación'),
-              content: const Text(
-                '¿Estás seguro que quieres eliminar este plato?',
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
               ),
+              title: Row(
+                children: const [
+                  Icon(Icons.warning, color: Colors.deepOrange, size: 28),
+                  SizedBox(width: 8),
+                  Text(
+                    'Confirmar eliminación',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ],
+              ),
+              content: const Text(
+                '¿Estás seguro que quieres eliminar este plato?\n'
+                'Esta acción no se puede deshacer.',
+                style: TextStyle(fontSize: 16),
+              ),
+              actionsPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 8,
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context, false),
+                  child: const Text(
+                    'Cancelar',
+                    style: TextStyle(
+                      color: Colors.grey,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                ElevatedButton.icon(
+                  icon: const Icon(Icons.delete, color: Colors.white),
+                  label: const Text('Eliminar'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.red,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  onPressed: () => Navigator.pop(context, true),
+                ),
+              ],
             ),
           );
 
