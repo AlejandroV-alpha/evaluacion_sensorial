@@ -43,7 +43,7 @@ class PlatoViewModel extends ChangeNotifier {
 
     try {
       final nuevoPlato = Plato(
-        nombre: nombre,
+        nombre: nombre.toUpperCase(),
         descripcion: descripcion,
         imagenUrl: imagenUrl,
         createdBy: SupabaseClientManager.client.auth.currentUser?.id,
