@@ -29,7 +29,7 @@ class MainApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return const MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Evaluación Sensorial App',
+      title: 'PlatiFy',
       home: HomeView(),
     );
   }
