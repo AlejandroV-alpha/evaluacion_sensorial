@@ -127,22 +127,33 @@ class _ReportViewState extends State<ReportView> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Ranking de Platos'),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: const [
+            Icon(Icons.leaderboard, color: Colors.white),
+            SizedBox(width: 8),
+            Text('Ranking de Platos', style: TextStyle(color: Colors.white)),
+          ],
+        ),
         centerTitle: true,
         elevation: 4,
-        leading: const Icon(Icons.leaderboard),
+        backgroundColor: Colors.deepOrange,
+        iconTheme: const IconThemeData(color: Colors.white),
       ),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            // ComboBox estilizado
             Card(
               elevation: 2,
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12)),
+                borderRadius: BorderRadius.circular(12),
+              ),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
                 child: DropdownButtonFormField<String>(
                   value: criterioSeleccionado,
                   decoration: const InputDecoration(
@@ -156,8 +167,13 @@ class _ReportViewState extends State<ReportView> {
                     DropdownMenuItem(value: 'sabor', child: Text('Sabor')),
                     DropdownMenuItem(value: 'textura', child: Text('Textura')),
                     DropdownMenuItem(
-                        value: 'apariencia', child: Text('Apariencia')),
-                    DropdownMenuItem(value: 'cantidad', child: Text('Cantidad')),
+                      value: 'apariencia',
+                      child: Text('Apariencia'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'cantidad',
+                      child: Text('Cantidad'),
+                    ),
                   ],
                   onChanged: (value) {
                     if (value != null) {
@@ -175,7 +191,7 @@ class _ReportViewState extends State<ReportView> {
             buildLegend(),
             const SizedBox(height: 12),
 
-            // Gráfico dinámico Top 5 según filtro
+            // Grafico dinámico Top 5 según filtro
             Expanded(
               child: SfCartesianChart(
                 title: ChartTitle(
@@ -195,9 +211,10 @@ class _ReportViewState extends State<ReportView> {
                 ),
                 primaryYAxis: NumericAxis(
                   title: AxisTitle(
-                      text: criterioSeleccionado == 'cantidad'
-                          ? 'Cantidad'
-                          : 'Promedio'),
+                    text: criterioSeleccionado == 'cantidad'
+                        ? 'Cantidad'
+                        : 'Promedio',
+                  ),
                   minimum: 0,
                   maximum: criterioSeleccionado == 'cantidad' ? null : 10,
                   interval: criterioSeleccionado == 'cantidad' ? null : 1,
@@ -214,43 +231,49 @@ class _ReportViewState extends State<ReportView> {
                     dataLabelSettings: DataLabelSettings(
                       isVisible: true,
                       labelAlignment: ChartDataLabelAlignment.middle,
-                      builder: (dynamic data, dynamic point, dynamic series,
-                          int pointIndex, int seriesIndex) {
-                        final p = data as PlatoChartData;
-                        return Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Row(
+                      builder:
+                          (
+                            dynamic data,
+                            dynamic point,
+                            dynamic series,
+                            int pointIndex,
+                            int seriesIndex,
+                          ) {
+                            final p = data as PlatoChartData;
+                            return Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(
-                                  getMedallaIcon(pointIndex),
-                                  size: 16,
-                                  color: getMedallaColor(pointIndex),
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      getMedallaIcon(pointIndex),
+                                      size: 16,
+                                      color: getMedallaColor(pointIndex),
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      criterioSeleccionado == 'cantidad'
+                                          ? '${p.valor.toInt()}'
+                                          : p.valor.toStringAsFixed(1),
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                                const SizedBox(width: 4),
                                 Text(
-                                  criterioSeleccionado == 'cantidad'
-                                      ? '${p.valor.toInt()}'
-                                      : p.valor.toStringAsFixed(1),
+                                  'Evaluaciones: ${p.cantidad}',
                                   style: const TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.white,
+                                    fontSize: 10,
+                                    color: Colors.white70,
                                   ),
                                 ),
                               ],
-                            ),
-                            Text(
-                              'Evaluaciones: ${p.cantidad}',
-                              style: const TextStyle(
-                                fontSize: 10,
-                                color: Colors.white70,
-                              ),
-                            ),
-                          ],
-                        );
-                      },
+                            );
+                          },
                     ),
                   ),
                 ],

@@ -34,7 +34,14 @@ class _HomeViewState extends State<HomeView> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('PlatiFy', style: TextStyle(color: Colors.white)),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: const [
+            Icon(Icons.fastfood, color: Colors.white),
+            SizedBox(width: 8),
+            Text('PlatiFy', style: TextStyle(color: Colors.white)),
+          ],
+        ),
         backgroundColor: Colors.deepOrange,
         elevation: 2,
         actions: _buildActions(context, authVM),
@@ -141,6 +148,7 @@ class _HomeViewState extends State<HomeView> {
 
   List<Widget> _buildActions(BuildContext context, AuthViewModel authVM) {
     final isMobile = MediaQuery.of(context).size.width < 600;
+
     if (isMobile) {
       return [
         PopupMenuButton<String>(
@@ -169,14 +177,29 @@ class _HomeViewState extends State<HomeView> {
             if (authVM.isAuthenticated)
               const PopupMenuItem(
                 value: 'registrar',
-                child: Text('Registrar Plato'),
+                child: ListTile(
+                  leading: Icon(Icons.add_circle_outline, color: Colors.deepOrange),
+                  title: Text('Registrar Plato'),
+                ),
               ),
             if (authVM.isAuthenticated)
-              const PopupMenuItem(value: 'reportes', child: Text('Reportes')),
+              const PopupMenuItem(
+                value: 'reportes',
+                child: ListTile(
+                  leading: Icon(Icons.bar_chart, color: Colors.deepOrange),
+                  title: Text('Reportes'),
+                ),
+              ),
             PopupMenuItem(
               value: 'auth',
-              child: Text(
-                authVM.isAuthenticated ? 'Cerrar Sesión' : 'Iniciar Sesión',
+              child: ListTile(
+                leading: Icon(
+                  authVM.isAuthenticated ? Icons.logout : Icons.login,
+                  color: Colors.deepOrange,
+                ),
+                title: Text(
+                  authVM.isAuthenticated ? 'Cerrar Sesión' : 'Iniciar Sesión',
+                ),
               ),
             ),
           ],
@@ -185,12 +208,13 @@ class _HomeViewState extends State<HomeView> {
     } else {
       return [
         if (authVM.isAuthenticated)
-          TextButton(
+          TextButton.icon(
             onPressed: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const PlatoCreateView()),
             ),
-            child: const Text(
+            icon: const Icon(Icons.add_circle_outline, color: Colors.white),
+            label: const Text(
               'Registrar Plato',
               style: TextStyle(
                 color: Colors.white,
@@ -199,12 +223,13 @@ class _HomeViewState extends State<HomeView> {
             ),
           ),
         if (authVM.isAuthenticated)
-          TextButton(
+          TextButton.icon(
             onPressed: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const ReportView()),
             ),
-            child: const Text(
+            icon: const Icon(Icons.bar_chart, color: Colors.white),
+            label: const Text(
               'Reportes',
               style: TextStyle(
                 color: Colors.white,
@@ -212,14 +237,18 @@ class _HomeViewState extends State<HomeView> {
               ),
             ),
           ),
-        TextButton(
+        TextButton.icon(
           onPressed: () => authVM.isAuthenticated
               ? authVM.signOut()
               : Navigator.push(
                   context,
                   MaterialPageRoute(builder: (_) => const LoginView()),
                 ),
-          child: Text(
+          icon: Icon(
+            authVM.isAuthenticated ? Icons.logout : Icons.login,
+            color: Colors.white,
+          ),
+          label: Text(
             authVM.isAuthenticated ? 'Cerrar Sesión' : 'Iniciar Sesión',
             style: const TextStyle(
               color: Colors.white,

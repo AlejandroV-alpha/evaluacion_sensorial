@@ -35,6 +35,7 @@ class _PlatoCreateViewState extends State<PlatoCreateView> {
         ),
         backgroundColor: Colors.deepOrange,
         elevation: 2,
+        iconTheme: const IconThemeData(color: Colors.white),
       ),
       body: Center(
         child: ConstrainedBox(

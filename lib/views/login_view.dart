@@ -25,7 +25,7 @@ class LoginViewState extends State<LoginView> {
         backgroundColor: primaryOrange,
         centerTitle: true,
         elevation: 2,
-        title: const Text('PlatiFy - Iniciar Sesión'),
+        title: const Text('Iniciar Sesión'),
         // Asegurar contraste del título e ícono en AppBar
         titleTextStyle: theme.textTheme.titleLarge?.copyWith(
           color: Colors.white,

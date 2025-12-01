@@ -58,6 +58,7 @@ class _PlatoDetailViewState extends State<PlatoDetailView> {
         backgroundColor: Colors.deepOrange,
         elevation: 2,
         actions: authVM.isAuthenticated ? _buildActions(context, platoVM) : [],
+        iconTheme: const IconThemeData(color: Colors.white),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
